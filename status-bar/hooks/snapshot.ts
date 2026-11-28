@@ -37,7 +37,7 @@ export async function collectSnapshot($: EngineInterface): Promise<StatusBarSnap
 
 }
 
-/** Returns the usage limit windows the session reports, in the shape the mod stores them. */
+/** Returns the usage limit windows the session reports, in the shape the plugin stores them. */
 export function readRateLimits(usage: SessionUsage): StatusBarRateLimit[] {
 
 	return usage.rateLimits.map(limit => ({

@@ -1,6 +1,6 @@
 # status-bar
 
-A Claude Code mod that enhances the status bar under the prompt: a richer, clickable and configurable view of the session, with detail panes a click away and no separate status line to set up.
+A Claude Code plugin that enhances the status bar under the prompt: a richer, clickable and configurable view of the session, with detail panes a click away and no separate status line to set up.
 
 ![The status row under the prompt, with the context pane open beside the transcript](docs/preview.png)
 
@@ -27,7 +27,7 @@ Every element is clickable:
 Install from a Claude Code session, answering `y` to add the marketplace and picking the user scope:
 
 ```text
-/plugin install status-bar --marketplace thewerthon/ClaudeMods
+/plugin install status-bar --marketplace thewerthon/ClaudePlugins
 ```
 
 ## Configuration
@@ -45,20 +45,20 @@ Options are set when installing and later under `/config`. Colors take a hex val
 | `normalColor`, `warningColor`, `criticalColor` | `green`, `yellow`, `red` | Colors of a figure below, between and above its thresholds. |
 
 > [!TIP]
-> Claude Code paints color names as fixed RGB values rather than the terminal's palette, so matching a terminal theme means setting its hex values in the color options, for example with `/plugin configure status-bar@claude-mods`.
+> Claude Code paints color names as fixed RGB values rather than the terminal's palette, so matching a terminal theme means setting its hex values in the color options, for example with `/plugin configure status-bar@thewerthon`.
 
 ## Limitations
 
-The mod works within what the mod API exposes, which leaves a few gaps.
+The plugin works within what the function-hook API exposes, which leaves a few gaps.
 
 - **Terminal only**: the row replaces the hint under the prompt only in the terminal; the desktop app and other surfaces keep their own.
-- **Permission mode**: the mod infers the current mode to size the row around Claude Code's indicator. A session launched with `--permission-mode` differing from the configured default is sized for the default until the first prompt.
+- **Permission mode**: the plugin infers the current mode to size the row around Claude Code's indicator. A session launched with `--permission-mode` differing from the configured default is sized for the default until the first prompt.
 - **Usage by model**: covers the requests made since Claude Code was launched, so a resumed session leaves out what came before.
-- **Panes on narrow terminals**: Claude Code does not place a pane opened from the row below about 110 columns; the mod then shows a notice instead.
+- **Panes on narrow terminals**: Claude Code does not place a pane opened from the row below about 110 columns; the plugin then shows a notice instead.
 
 ## Development
 
-The mod is TypeScript, loaded by Claude Code with no build step. From the repository root:
+The plugin is TypeScript, loaded by Claude Code with no build step. From the repository root:
 
 ```text
 claude --plugin-dir status-bar
@@ -66,4 +66,4 @@ claude plugin validate status-bar
 claude plugin test status-bar
 ```
 
-Loading the mod with `--plugin-dir` writes the API's type declarations to `.claude-plugin/types/`, which `tsconfig.json` extends; until then, editors report the missing file.
+Loading the plugin with `--plugin-dir` writes the API's type declarations to `.claude-plugin/types/`, which `tsconfig.json` extends; until then, editors report the missing file.

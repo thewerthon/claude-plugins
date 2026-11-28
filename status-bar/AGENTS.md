@@ -1,6 +1,6 @@
 # status-bar
 
-A Claude Code mod that enhances the status bar under the prompt with a richer, clickable and configurable view of the session, and detail panes opened from it.
+A Claude Code plugin that enhances the status bar under the prompt with a richer, clickable and configurable view of the session, and detail panes opened from it.
 
 ## Structure
 

@@ -47,7 +47,7 @@ export interface StatusBarThresholds {
 
 }
 
-/** Everything that can be configured about the mod. */
+/** Everything that can be configured about the plugin. */
 export interface StatusBarConfig {
 
 	visibility: StatusBarVisibility;
@@ -64,7 +64,7 @@ const fallbackThresholds: StatusBarThresholds = { warning: 50, critical: 80 };
 const minimumPercentage = 0;
 const maximumPercentage = 100;
 
-/** Returns the mod's configuration from its options, ignoring malformed values. */
+/** Returns the plugin's configuration from its options, ignoring malformed values. */
 export function readConfig(options: PluginOptions): StatusBarConfig {
 
 	return {

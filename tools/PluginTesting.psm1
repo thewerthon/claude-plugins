@@ -33,7 +33,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 
-public static class ModTestingNative {
+public static class PluginTestingNative {
 
 	[StructLayout(LayoutKind.Sequential)]
 	public struct Rect { public int Left, Top, Right, Bottom; }
@@ -73,11 +73,11 @@ public static class ModTestingNative {
 }
 "@
 
-[ModTestingNative]::SetProcessDPIAware() | Out-Null
+[PluginTestingNative]::SetProcessDPIAware() | Out-Null
 
 <#
 .SYNOPSIS
-Starts an isolated Claude Code session with a mod loaded, in a new terminal window.
+Starts an isolated Claude Code session with a plugin loaded, in a new terminal window.
 
 .DESCRIPTION
 Opens a new Windows Terminal window running Claude Code with the given plugin folder loaded, and waits for the window to appear.
@@ -85,7 +85,7 @@ The session starts with a clean environment, so it runs as a regular interactive
 The returned object identifies the session for the other commands of this module.
 
 .PARAMETER PluginDirectory
-The folder of the mod to load.
+The folder of the plugin to load.
 
 .PARAMETER WorkingDirectory
 The folder the session starts in.
@@ -100,7 +100,7 @@ The width of the terminal window, in character cells.
 The height of the terminal window, in character cells.
 
 .EXAMPLE
-$session = Start-ModTestSession -PluginDirectory "FooMod" -WorkingDirectory "BarPath" -Fullscreen
+$session = Start-PluginTestSession -PluginDirectory "FooPlugin" -WorkingDirectory "BarPath" -Fullscreen
 
 .INPUTS
 None
@@ -108,16 +108,16 @@ By default, this function accepts no input.
 
 .OUTPUTS
 PSCustomObject
-PSTypeName = "ModTesting.Session"
+PSTypeName = "PluginTesting.Session"
 The started session: its window handle and the plugin folder it loads.
 
 .NOTES
 Windows only; requires Windows Terminal (wt.exe) and Claude Code on the path.
 #>
-function Start-ModTestSession {
+function Start-PluginTestSession {
 
 	[CmdletBinding(SupportsShouldProcess)]
-	[OutputType("ModTesting.Session")]
+	[OutputType("PluginTesting.Session")]
 
 	param(
 		[Parameter(Mandatory, Position = 0)]
@@ -152,14 +152,14 @@ function Start-ModTestSession {
 
 	$command = Get-SessionCommand -PluginPath $pluginPath -StartPath $startPath -Fullscreen:$Fullscreen
 	$encodedCommand = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($command))
-	$windowsBefore = [ModTestingNative]::ListWindows($terminalWindowClass)
+	$windowsBefore = [PluginTestingNative]::ListWindows($terminalWindowClass)
 	$terminalArguments = @("-w", "new", "--size", "$Columns,$Rows", "pwsh", "-NoProfile", "-EncodedCommand", $encodedCommand)
 
 	Start-Process -FilePath "wt.exe" -ArgumentList $terminalArguments
 	$handle = Wait-NewWindow -Existing $windowsBefore
 
 	return [PSCustomObject]@{
-		PSTypeName      = "ModTesting.Session"
+		PSTypeName      = "PluginTesting.Session"
 		Handle          = $handle
 		PluginDirectory = $pluginPath
 	}
@@ -174,31 +174,31 @@ Stops a test session and closes its terminal window.
 Stops the Claude Code processes that load the session's plugin folder, then closes the session's terminal window.
 
 .PARAMETER Session
-The session to stop, as returned by Start-ModTestSession.
+The session to stop, as returned by Start-PluginTestSession.
 
 .EXAMPLE
-Stop-ModTestSession -Session $session
+Stop-PluginTestSession -Session $session
 
 .EXAMPLE
-$session | Stop-ModTestSession
+$session | Stop-PluginTestSession
 
 .INPUTS
 PSCustomObject
-PSTypeName = "ModTesting.Session"
+PSTypeName = "PluginTesting.Session"
 The session to stop.
 
 .OUTPUTS
 None
 By default, this function returns no output.
 #>
-function Stop-ModTestSession {
+function Stop-PluginTestSession {
 
 	[CmdletBinding(SupportsShouldProcess)]
 	[OutputType([void])]
 
 	param(
 		[Parameter(Mandatory, Position = 0, ValueFromPipeline)]
-		[PSTypeName("ModTesting.Session")]
+		[PSTypeName("PluginTesting.Session")]
 		$Session
 	)
 
@@ -219,7 +219,7 @@ function Stop-ModTestSession {
 
 		}
 
-		[ModTestingNative]::PostMessage([IntPtr]$Session.Handle, $closeWindowMessage, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+		[PluginTestingNative]::PostMessage([IntPtr]$Session.Handle, $closeWindowMessage, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
 
 	}
 
@@ -233,13 +233,13 @@ Saves a capture of a test session's window.
 Brings the session's window to the front and saves what it shows as a PNG image, in physical pixels.
 
 .PARAMETER Session
-The session to capture, as returned by Start-ModTestSession.
+The session to capture, as returned by Start-PluginTestSession.
 
 .PARAMETER Path
 The PNG file to save.
 
 .EXAMPLE
-Save-ModTestCapture -Session $session -Path "FooCapture.png"
+Save-PluginTestCapture -Session $session -Path "FooCapture.png"
 
 .INPUTS
 None
@@ -249,14 +249,14 @@ By default, this function accepts no input.
 None
 By default, this function returns no output.
 #>
-function Save-ModTestCapture {
+function Save-PluginTestCapture {
 
 	[CmdletBinding()]
 	[OutputType([void])]
 
 	param(
 		[Parameter(Mandatory, Position = 0)]
-		[PSTypeName("ModTesting.Session")]
+		[PSTypeName("PluginTesting.Session")]
 		$Session,
 
 		[Parameter(Mandatory, Position = 1)]
@@ -292,7 +292,7 @@ Clicks a point of a test session's window.
 Brings the session's window to the front and clicks the left mouse button at a point given relative to the window's top-left corner, in the physical pixels of a capture.
 
 .PARAMETER Session
-The session to click in, as returned by Start-ModTestSession.
+The session to click in, as returned by Start-PluginTestSession.
 
 .PARAMETER X
 The horizontal offset of the point from the window's left edge.
@@ -301,7 +301,7 @@ The horizontal offset of the point from the window's left edge.
 The vertical offset of the point from the window's top edge.
 
 .EXAMPLE
-Invoke-ModTestClick -Session $session -X 830 -Y 680
+Invoke-PluginTestClick -Session $session -X 830 -Y 680
 
 .INPUTS
 None
@@ -311,14 +311,14 @@ By default, this function accepts no input.
 None
 By default, this function returns no output.
 #>
-function Invoke-ModTestClick {
+function Invoke-PluginTestClick {
 
 	[CmdletBinding()]
 	[OutputType([void])]
 
 	param(
 		[Parameter(Mandatory, Position = 0)]
-		[PSTypeName("ModTesting.Session")]
+		[PSTypeName("PluginTesting.Session")]
 		$Session,
 
 		[Parameter(Mandatory)]
@@ -332,10 +332,10 @@ function Invoke-ModTestClick {
 
 	$rect = Enter-SessionWindow -Session $Session
 
-	[ModTestingNative]::SetCursorPos($rect.Left + $X, $rect.Top + $Y) | Out-Null
-	[ModTestingNative]::mouse_event($leftButtonDown, 0, 0, 0, [UIntPtr]::Zero)
+	[PluginTestingNative]::SetCursorPos($rect.Left + $X, $rect.Top + $Y) | Out-Null
+	[PluginTestingNative]::mouse_event($leftButtonDown, 0, 0, 0, [UIntPtr]::Zero)
 	Start-Sleep -Milliseconds $clickDelayMilliseconds
-	[ModTestingNative]::mouse_event($leftButtonUp, 0, 0, 0, [UIntPtr]::Zero)
+	[PluginTestingNative]::mouse_event($leftButtonUp, 0, 0, 0, [UIntPtr]::Zero)
 
 }
 
@@ -347,13 +347,13 @@ Types keys into a test session's window.
 Brings the session's window to the front and sends the given keys, in the notation of System.Windows.Forms.SendKeys.
 
 .PARAMETER Session
-The session to type into, as returned by Start-ModTestSession.
+The session to type into, as returned by Start-PluginTestSession.
 
 .PARAMETER Keys
 The keys to send, such as "+{TAB}" for Shift+Tab or "Foo{ENTER}" to submit a prompt.
 
 .EXAMPLE
-Send-ModTestKey -Session $session -Keys "+{TAB}"
+Send-PluginTestKey -Session $session -Keys "+{TAB}"
 
 .INPUTS
 None
@@ -363,14 +363,14 @@ By default, this function accepts no input.
 None
 By default, this function returns no output.
 #>
-function Send-ModTestKey {
+function Send-PluginTestKey {
 
 	[CmdletBinding()]
 	[OutputType([void])]
 
 	param(
 		[Parameter(Mandatory, Position = 0)]
-		[PSTypeName("ModTesting.Session")]
+		[PSTypeName("PluginTesting.Session")]
 		$Session,
 
 		[Parameter(Mandatory, Position = 1)]
@@ -437,7 +437,7 @@ function Wait-NewWindow {
 
 	while ((Get-Date) -lt $deadline) {
 
-		$added = @([ModTestingNative]::ListWindows($terminalWindowClass) | Where-Object { $_ -notin $Existing })
+		$added = @([PluginTestingNative]::ListWindows($terminalWindowClass) | Where-Object { $_ -notin $Existing })
 
 		if ($added.Count -gt 0) {
 
@@ -456,23 +456,23 @@ function Wait-NewWindow {
 function Enter-SessionWindow {
 
 	[CmdletBinding()]
-	[OutputType("ModTestingNative+Rect")]
+	[OutputType("PluginTestingNative+Rect")]
 
 	param(
 		[Parameter(Mandatory)]
-		[PSTypeName("ModTesting.Session")]
+		[PSTypeName("PluginTesting.Session")]
 		$Session
 	)
 
 	$handle = [IntPtr]$Session.Handle
-	$rect = New-Object -TypeName "ModTestingNative+Rect"
+	$rect = New-Object -TypeName "PluginTestingNative+Rect"
 
-	[ModTestingNative]::SetForegroundWindow($handle) | Out-Null
+	[PluginTestingNative]::SetForegroundWindow($handle) | Out-Null
 	Start-Sleep -Milliseconds $focusDelayMilliseconds
-	[ModTestingNative]::GetWindowRect($handle, [ref] $rect) | Out-Null
+	[PluginTestingNative]::GetWindowRect($handle, [ref] $rect) | Out-Null
 
 	return $rect
 
 }
 
-Export-ModuleMember -Function "Start-ModTestSession", "Stop-ModTestSession", "Save-ModTestCapture", "Invoke-ModTestClick", "Send-ModTestKey"
+Export-ModuleMember -Function "Start-PluginTestSession", "Stop-PluginTestSession", "Save-PluginTestCapture", "Invoke-PluginTestClick", "Send-PluginTestKey"

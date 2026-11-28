@@ -1,12 +1,12 @@
 import type { StatusBarModelUsage } from "../types";
 
-/** The engine's collector record names this mod reads. */
+/** The engine's collector record names this plugin reads. */
 export const telemetryEvents = {
 	modeChanged: "permission_mode_changed",
 	apiRequest: "api_request",
 } as const;
 
-/** The collector record attributes this mod reads. */
+/** The collector record attributes this plugin reads. */
 export const telemetryAttributes = {
 	agentId: "agent_id",
 	toMode: "to_mode",

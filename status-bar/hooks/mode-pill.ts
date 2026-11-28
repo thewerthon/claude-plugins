@@ -1,5 +1,5 @@
-// The engine draws a permission mode pill ("<symbol> <indicator> on · ") on the prompt hint's row, before the mod's
-// tree, and strips the current mode's text from the hint it hands the mod. Authoritative sources (the engine's mode
+// The engine draws a permission mode pill ("<symbol> <indicator> on · ") on the prompt hint's row, before the plugin's
+// tree, and strips the current mode's text from the hint it hands the plugin. Authoritative sources (the engine's mode
 // change record, the mode classic hooks carry) report the mode when they can. Between them, the redraw right after a
 // mode change still carries the previous mode's text in the hint, and the current mode is deduced from it with the
 // engine's own cycle order. Symbol widths are counted the way the engine lays them out, one cell per symbol, even

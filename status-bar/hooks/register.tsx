@@ -60,7 +60,7 @@ const commands = {
 } as const;
 
 // Module variables on purpose: render hooks may not write state, and a reload starts them over and redraws.
-// While one of this mod's panes is docked beside the transcript, the engine reports the prompt hint's width as the
+// While one of this plugin's panes is docked beside the transcript, the engine reports the prompt hint's width as the
 // transcript's, although the footer still spans the whole terminal, so the docked pane's width is claimed back.
 const dockedPaneColumns = new Map<string, number>();
 // Follows the permission mode to know the width of the pill the engine draws.
@@ -328,7 +328,7 @@ async function getDockedColumns($: EngineInterface, isFullscreen: boolean | unde
 
 	if (!isFullscreen || dockedPaneColumns.size === 0) return 0;
 
-	// Not every close reaches this mod's close hook, so the panes actually shown are asked for on every draw.
+	// Not every close reaches this plugin's close hook, so the panes actually shown are asked for on every draw.
 	const shownIds = new Set((await $.ui.panes()).filter(pane => pane.isShown).map(pane => pane.id));
 	const shownColumns = [...dockedPaneColumns].filter(([id]) => shownIds.has(id)).map(([, columns]) => columns);
 

@@ -6,8 +6,8 @@
 		"name": "Éwerton Ferreira",
 		"url": "https://github.com/thewerthon"
 	},
-	"homepage": "https://github.com/thewerthon/ClaudeMods/tree/main/status-bar",
-	"repository": "https://github.com/thewerthon/ClaudeMods",
+	"homepage": "https://github.com/thewerthon/ClaudePlugins/tree/main/status-bar",
+	"repository": "https://github.com/thewerthon/ClaudePlugins",
 	"types": "./types/index.d.ts",
 	"userConfig": {
 		"showFolder": {
