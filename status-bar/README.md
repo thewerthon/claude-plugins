@@ -51,7 +51,7 @@ Options are set when installing and later under `/config`. Colors take a hex val
 
 The mod works within what the mod API exposes, which leaves a few gaps.
 
-- **Terminal only**: built and tested for the terminal; the desktop app is untested.
+- **Terminal only**: the row replaces the hint under the prompt only in the terminal; the desktop app and other surfaces keep their own.
 - **Permission mode**: the mod infers the current mode to size the row around Claude Code's indicator. A session launched with `--permission-mode` differing from the configured default is sized for the default until the first prompt.
 - **Usage by model**: covers the requests made since Claude Code was launched, so a resumed session leaves out what came before.
 - **Panes on narrow terminals**: Claude Code does not place a pane opened from the row below about 110 columns; the mod then shows a notice instead.

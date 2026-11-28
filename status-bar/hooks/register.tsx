@@ -165,6 +165,9 @@ export const register: Register = (on, options) => {
 
 	on("ui.render", { component: "PromptHint" }, async ($, event, next) => {
 
+		// The row is laid out in terminal cells around the terminal's mode pill, so other surfaces keep their own hint.
+		if (event.surface !== "terminal") return next(event);
+
 		const snapshot = await read($, snapshotAtom);
 
 		if (!snapshot) return next(event);
