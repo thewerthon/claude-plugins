@@ -6,7 +6,7 @@ A Claude Code plugin that plays a sound in the desktop app when Claude needs the
 
 - `.claude-plugin/plugin.json`: the manifest, including every `userConfig` option and its default.
 - `hooks/register.ts`: the hooks module; owns every hook, the module-level state and the playback.
-- `hooks/config.ts`: turns the options into a typed configuration, including the volume curve; pure.
+- `hooks/config.ts`: turns the options into a typed configuration; pure.
 - `hooks/triggers.ts`: decides which cue an event plays and whether the cooldown lets it; pure.
 - `hooks/playback.ts`: reads a custom file, or picks one from a custom folder, as a clip to play.
 - `hooks/custom.ts`: picks a folder's file and checks WAV headers for `playback.ts`; pure.

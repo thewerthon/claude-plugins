@@ -30,8 +30,6 @@ export interface AudioCuesConfig {
 	sounds: Partial<Record<CueKind, SoundName>>;
 	/** A WAV file, or a folder of them, that each moment plays instead of its built-in sound. */
 	customPaths: Partial<Record<CueKind, string>>;
-	/** The engine's linear gain, from 0 (silent) to 4. */
-	gain: number;
 
 }
 
@@ -62,10 +60,6 @@ const customPathOptionNames: Record<CueKind, string> = {
 const silentSoundName = "none";
 // Windows' "Copy as path" wraps the path in double quotes.
 const surroundingQuotes = /^"(.*)"$/;
-const defaultVolume = 5;
-const minimumVolume = 0;
-const maximumVolume = 10;
-const maximumGain = 4;
 
 /** Reads the plugin's options, falling back to the defaults for missing or invalid values. */
 export function readConfig(options: PluginOptions): AudioCuesConfig {
@@ -84,7 +78,7 @@ export function readConfig(options: PluginOptions): AudioCuesConfig {
 
 	}
 
-	return { isEnabled: options.enabled !== false, sounds, customPaths, gain: volumeToGain(readVolume(options.volume)) };
+	return { isEnabled: options.enabled !== false, sounds, customPaths };
 
 }
 
@@ -92,18 +86,6 @@ export function readConfig(options: PluginOptions): AudioCuesConfig {
 export function isCueEnabled(config: AudioCuesConfig, kind: CueKind): boolean {
 
 	return config.isEnabled && (config.customPaths[kind] !== undefined || config.sounds[kind] !== undefined);
-
-}
-
-/**
- * Maps the 0 to 10 volume scale onto the engine's linear gain along a square curve, which the ear hears as even
- * steps: 0 is silent, 5 is the sounds' natural level (gain 1) and 10 is the loudest the engine plays (gain 4).
- */
-export function volumeToGain(volume: number): number {
-
-	const ratio = clamp(volume, minimumVolume, maximumVolume) / maximumVolume;
-
-	return maximumGain * ratio * ratio;
 
 }
 
@@ -130,19 +112,5 @@ function readPath(value: unknown): string | undefined {
 	const path = value.trim().replace(surroundingQuotes, "$1").trim();
 
 	return path === "" ? undefined : path;
-
-}
-
-function readVolume(value: unknown): number {
-
-	if (typeof value !== "number" || !Number.isFinite(value)) return defaultVolume;
-
-	return value;
-
-}
-
-function clamp(value: number, minimum: number, maximum: number): number {
-
-	return Math.min(maximum, Math.max(minimum, value));
 
 }

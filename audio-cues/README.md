@@ -51,7 +51,6 @@ Options are set when installing and later under `/config`. Each sound option tak
 | `errorSound` | `fall` | Sound for a turn that ends in an error or a refusal. |
 | `progressSound` | `pop` | Sound for an intermediate message. |
 | `permissionCustomSound`, `questionCustomSound`, `turnEndCustomSound`, `errorCustomSound`, `progressCustomSound` | empty | Your own sound for each moment: a WAV file, or a folder of them; see below. |
-| `volume` | `5` | Volume from `0` (silent) to `10`; `5` is the sounds' natural level. |
 
 ### Turning the sounds on and off
 
@@ -70,6 +69,7 @@ ffmpeg -i take.mp3 -ac 1 -ar 48000 -c:a pcm_s16le take.wav
 ## Limitations
 
 - **Desktop app only**: the plugin plays nothing in a terminal session for now.
+- **Volume**: the desktop app's sound button mutes the plugin and sets its volume (low, medium or high).
 - **Desktop notifications**: the plugin plays its sounds whether or not the app is focused, so they may sound together with the app's own notification sounds; those are set in the app's notification settings.
 - **Repeats**: the same sound does not repeat within two seconds, so a question heard twice by Claude Code sounds once.
 - **Custom sounds**: why a custom file was skipped is written to the debug log only (`claude --debug`).

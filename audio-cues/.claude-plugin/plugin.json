@@ -79,14 +79,6 @@
 			"title": "Custom progress sound",
 			"description": "Absolute path to a PCM WAV file of at most 1 MiB, or to a folder of them to pick from at random, played on each intermediate message instead of the built-in sound.",
 			"default": ""
-		},
-		"volume": {
-			"type": "number",
-			"title": "Volume",
-			"description": "Volume of every sound, from 0 (silent) to 10; 5 is the sounds' natural level.",
-			"default": 5,
-			"min": 0,
-			"max": 10
 		}
 	}
 }

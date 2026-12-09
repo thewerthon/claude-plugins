@@ -100,7 +100,7 @@ export const register: Register = (on, options) => {
 
 async function playCue($: EngineInterface, config: AudioCuesConfig, kind: CueKind): Promise<void> {
 
-	if (!isCueEnabled(config, kind) || config.gain === 0) return;
+	if (!isCueEnabled(config, kind)) return;
 
 	const now = await $.clock.now();
 
@@ -119,7 +119,7 @@ async function playCue($: EngineInterface, config: AudioCuesConfig, kind: CueKin
 
 	try {
 
-		await $.audio.play(clip, { gain: config.gain });
+		await $.audio.play(clip);
 
 	} catch (error) {
 
