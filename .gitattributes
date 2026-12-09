@@ -3,6 +3,7 @@
 
 # Binaries Files
 *.png binary
+*.wav binary
 
 # Linguist Detectable
 * -linguist-detectable

@@ -8,6 +8,7 @@ Each plugin lives in its own folder, with its own `README.md` covering what it d
 
 | Plugin | Description |
 | --- | ----------- |
+| [`audio-cues`](audio-cues/README.md) | Plays short, modern sounds in the Claude desktop app when Claude needs your approval or an answer, and when it finishes a turn. |
 | [`status-bar`](status-bar/README.md) | Enhances Claude Code's status bar with a clickable, configurable view of the session: folder, branch, model, effort, context and usage limits. |
 
 ## Installation

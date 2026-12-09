@@ -1,0 +1,92 @@
+{
+	"name": "audio-cues",
+	"version": "0.1.0",
+	"description": "Plays short, modern sounds in the Claude desktop app when Claude needs your approval or an answer, and when it finishes a turn.",
+	"author": {
+		"name": "Éwerton Ferreira",
+		"url": "https://github.com/thewerthon"
+	},
+	"homepage": "https://github.com/thewerthon/ClaudePlugins/tree/main/audio-cues",
+	"repository": "https://github.com/thewerthon/ClaudePlugins",
+	"userConfig": {
+		"enabled": {
+			"type": "boolean",
+			"title": "Enabled",
+			"description": "Play the sounds at all; /audio-cues on and /audio-cues off switch it.",
+			"default": true
+		},
+		"permissionSound": {
+			"type": "string",
+			"title": "Permission sound",
+			"description": "Sound played when Claude asks for approval to use a tool.",
+			"default": "rise",
+			"options": ["double", "query", "ready", "fall", "rise", "triple", "ladder", "cascade", "swing", "echo", "pop", "none"]
+		},
+		"questionSound": {
+			"type": "string",
+			"title": "Question sound",
+			"description": "Sound played when Claude asks a question or waits for a choice.",
+			"default": "query",
+			"options": ["double", "query", "ready", "fall", "rise", "triple", "ladder", "cascade", "swing", "echo", "pop", "none"]
+		},
+		"turnEndSound": {
+			"type": "string",
+			"title": "Turn end sound",
+			"description": "Sound played when Claude finishes a turn and waits for you.",
+			"default": "ready",
+			"options": ["double", "query", "ready", "fall", "rise", "triple", "ladder", "cascade", "swing", "echo", "pop", "none"]
+		},
+		"errorSound": {
+			"type": "string",
+			"title": "Error sound",
+			"description": "Sound played when a turn ends in an error or a refusal.",
+			"default": "fall",
+			"options": ["double", "query", "ready", "fall", "rise", "triple", "ladder", "cascade", "swing", "echo", "pop", "none"]
+		},
+		"progressSound": {
+			"type": "string",
+			"title": "Progress sound",
+			"description": "Sound played when Claude writes an intermediate message and keeps working.",
+			"default": "pop",
+			"options": ["double", "query", "ready", "fall", "rise", "triple", "ladder", "cascade", "swing", "echo", "pop", "none"]
+		},
+		"permissionCustomSound": {
+			"type": "string",
+			"title": "Custom permission sound",
+			"description": "Absolute path to a PCM WAV file of at most 1 MiB, or to a folder of them to pick from at random, played on each approval request instead of the built-in sound.",
+			"default": ""
+		},
+		"questionCustomSound": {
+			"type": "string",
+			"title": "Custom question sound",
+			"description": "Absolute path to a PCM WAV file of at most 1 MiB, or to a folder of them to pick from at random, played on each question or choice instead of the built-in sound.",
+			"default": ""
+		},
+		"turnEndCustomSound": {
+			"type": "string",
+			"title": "Custom turn end sound",
+			"description": "Absolute path to a PCM WAV file of at most 1 MiB, or to a folder of them to pick from at random, played on each turn end instead of the built-in sound.",
+			"default": ""
+		},
+		"errorCustomSound": {
+			"type": "string",
+			"title": "Custom error sound",
+			"description": "Absolute path to a PCM WAV file of at most 1 MiB, or to a folder of them to pick from at random, played on each error or refusal instead of the built-in sound.",
+			"default": ""
+		},
+		"progressCustomSound": {
+			"type": "string",
+			"title": "Custom progress sound",
+			"description": "Absolute path to a PCM WAV file of at most 1 MiB, or to a folder of them to pick from at random, played on each intermediate message instead of the built-in sound.",
+			"default": ""
+		},
+		"volume": {
+			"type": "number",
+			"title": "Volume",
+			"description": "Volume of every sound, from 0 (silent) to 10; 5 is the sounds' natural level.",
+			"default": 5,
+			"min": 0,
+			"max": 10
+		}
+	}
+}
