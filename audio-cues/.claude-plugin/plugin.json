@@ -1,6 +1,6 @@
 {
 	"name": "audio-cues",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Plays short, modern sounds in the Claude desktop app when Claude needs your approval or an answer, and when it finishes a turn.",
 	"author": {
 		"name": "Éwerton Ferreira",
