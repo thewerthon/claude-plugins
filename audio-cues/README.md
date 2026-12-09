@@ -6,13 +6,15 @@ A Claude Code plugin that plays short, modern sounds in the Claude desktop app a
 
 Each moment has its own sound, and any of them can be silenced.
 
-- **Permission**: Claude asks for approval to use a tool.
+- **Permission**: Claude asks for approval to use a tool, in the modes that ask (not in bypass).
 - **Question**: Claude asks a question or waits for a choice.
 - **Turn end**: Claude finishes a turn and waits for you; it sounds once background agents are done too.
 - **Error**: a turn ends in an error or a refusal.
 - **Progress**: Claude writes an intermediate message and keeps working, with a softer sound.
 
 Nothing plays while Claude thinks or calls tools, for subagents, or when you interrupt a turn.
+
+The desktop app silences a sound that starts while a question or permission dialog is open, so those two sounds play just before their dialog: the dialog waits for its sound, at most 2.5 seconds. Sounds also play one at a time, since the app drops sounds that start together, and the progress sound gives way to a question or permission right behind it.
 
 The sounds are synthesized by a script in this folder, with no recordings, and follow the sound language of the desktop app's dictation: soft, near-pure blips that fade almost at once, in short, quick runs. Every sound but `pop` peaks at the same level, so each one carries across a room.
 
@@ -71,7 +73,7 @@ ffmpeg -i take.mp3 -ac 1 -ar 48000 -c:a pcm_s16le take.wav
 - **Desktop app only**: the plugin plays nothing in a terminal session for now.
 - **Volume**: the desktop app's sound button mutes the plugin and sets its volume (low, medium or high).
 - **Desktop notifications**: the plugin plays its sounds whether or not the app is focused, so they may sound together with the app's own notification sounds; those are set in the app's notification settings.
-- **Repeats**: the same sound does not repeat within two seconds, so a question heard twice by Claude Code sounds once.
+- **Repeats**: the same sound does not repeat within two seconds.
 - **Custom sounds**: why a custom file was skipped is written to the debug log only (`claude --debug`).
 
 ## Development

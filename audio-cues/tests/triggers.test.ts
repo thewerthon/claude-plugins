@@ -1,28 +1,10 @@
 import { expect, test } from "claude-code/testing";
 
-import { cooldownMilliseconds, cueForState, cueForTurnEnd, cueForWaiting, isProgressStep, shouldPlay } from "../hooks/triggers";
+import { cooldownMilliseconds, cueForState, cueForTurnEnd, isProgressStep, shouldPlay, willAskPerson } from "../hooks/triggers";
 
-test("permission waits play the permission cue", async () => {
-
-	expect(cueForWaiting("permission prompt")).toBe("permission");
-	expect(cueForWaiting("sandbox request")).toBe("permission");
-	expect(cueForWaiting("worker request")).toBe("permission");
-
-});
-
-test("input and goal proposals play the question cue", async () => {
-
-	expect(cueForWaiting("input needed")).toBe("question");
-	expect(cueForWaiting("goal proposal")).toBe("question");
-
-});
-
-test("a dialog the person opened, or no reason, plays nothing", async () => {
-
-	expect(cueForWaiting("dialog open")).toBeUndefined();
-	expect(cueForWaiting(undefined)).toBeUndefined();
-
-});
+const askInManualMode = { tool: "Edit", decision: "ask", hasApprover: true, mode: "default" };
+const readTool = { id: "tool-1", name: "Read", input: {} };
+const questionToolUse = { id: "tool-2", name: "AskUserQuestion", input: {} };
 
 test("turn ends map to the turn end and error cues, and an interruption plays nothing", async () => {
 
@@ -41,25 +23,61 @@ test("going idle plays the pending turn end cue, and nothing without one", async
 
 });
 
-test("a busy session plays nothing, even with a pending turn end", async () => {
+test("a busy or waiting session plays nothing: dialogs announce themselves before they open", async () => {
 
 	expect(cueForState({ status: "busy" }, "turnEnd")).toBeUndefined();
-
-});
-
-test("a waiting session plays the wait's cue, not the pending turn end", async () => {
-
-	expect(cueForState({ status: "waiting", waitingFor: "permission prompt" }, "turnEnd")).toBe("permission");
+	expect(cueForState({ status: "waiting", waitingFor: "permission prompt" }, "turnEnd")).toBeUndefined();
 
 });
 
 test("a progress step wrote visible text and asked for tools", async () => {
 
-	const toolUse = { id: "tool-1", name: "Read", input: {} };
-
-	expect(isProgressStep({ answer: "Reading the file.", toolUses: [toolUse] })).toBe(true);
-	expect(isProgressStep({ answer: "  \n", toolUses: [toolUse] })).toBe(false);
+	expect(isProgressStep({ answer: "Reading the file.", toolUses: [readTool] })).toBe(true);
+	expect(isProgressStep({ answer: "  \n", toolUses: [readTool] })).toBe(false);
 	expect(isProgressStep({ answer: "Done.", toolUses: [] })).toBe(false);
+
+});
+
+test("a step that asks the person a question is no progress", async () => {
+
+	expect(isProgressStep({ answer: "One question first.", toolUses: [questionToolUse] })).toBe(false);
+	expect(isProgressStep({ answer: "Reading, then asking.", toolUses: [readTool, questionToolUse] })).toBe(false);
+
+});
+
+test("an ask with someone to answer it, in a mode that asks, opens a dialog", async () => {
+
+	expect(willAskPerson(askInManualMode)).toBe(true);
+	expect(willAskPerson({ ...askInManualMode, mode: "acceptEdits" })).toBe(true);
+	expect(willAskPerson({ ...askInManualMode, mode: "plan" })).toBe(true);
+
+});
+
+test("an allow, a deny, or an ask nobody can answer opens no dialog", async () => {
+
+	expect(willAskPerson({ ...askInManualMode, decision: "allow" })).toBe(false);
+	expect(willAskPerson({ ...askInManualMode, decision: "deny" })).toBe(false);
+	expect(willAskPerson({ ...askInManualMode, hasApprover: false })).toBe(false);
+
+});
+
+test("modes that settle an ask alone open no dialog", async () => {
+
+	expect(willAskPerson({ ...askInManualMode, mode: "bypassPermissions" })).toBe(false);
+	expect(willAskPerson({ ...askInManualMode, mode: "dontAsk" })).toBe(false);
+	expect(willAskPerson({ ...askInManualMode, mode: "auto" })).toBe(false);
+
+});
+
+test("a question's permission check is left to the question cue", async () => {
+
+	expect(willAskPerson({ ...askInManualMode, tool: "AskUserQuestion" })).toBe(false);
+
+});
+
+test("an unreadable mode counts as asking, so a dialog is never left silent", async () => {
+
+	expect(willAskPerson({ ...askInManualMode, mode: undefined })).toBe(true);
 
 });
 

@@ -2,19 +2,26 @@ import type { AudioClip, EngineInterface, Register } from "claude-code";
 
 import { isCueEnabled, readConfig } from "./config";
 import type { AudioCuesConfig, CueKind } from "./config";
-import { cueForState, cueForTurnEnd, idleStatus, isProgressStep, shouldPlay } from "./triggers";
-import type { PlayedCue } from "./triggers";
-import { readCustomClip } from "./playback";
+import { playInTurn, readCustomClip } from "./playback";
 import { describeToggle, parseToggle } from "./toggle";
+import { askDecision, cueForState, cueForTurnEnd, idleStatus, isProgressStep, questionTool, shouldPlay, willAskPerson } from "./triggers";
+import type { PlayedCue } from "./triggers";
 
 // Sounds play only where the desktop app draws the session; terminals are left for a later version.
 const desktopSurface = "desktop";
+// The desktop app silences a clip that starts while a question or permission dialog is open, so those cues hold the
+// dialog back until they have played, never longer than this.
+const maximumHoldMilliseconds = 2500;
+// A step's tool may ask for permission right after it; the progress cue waits this long and gives way to that cue.
+const progressDelayMilliseconds = 250;
 
 // Module variables on purpose: a reload starts them over, which at worst skips or repeats one cue.
 // The cue of the main loop's last turn end, held until the session goes idle, so a turn that leaves background agents
 // running sounds once everything is done.
 let pendingTurnEndCue: CueKind | undefined;
 let lastPlayed: PlayedCue | undefined;
+// Counts the cues other than progress asked for, so a waiting progress cue can tell another one came after it.
+let urgentCueCount = 0;
 
 /** Registers the hooks that play a sound at each moment that needs the person. */
 export const register: Register = (on, options) => {
@@ -67,15 +74,44 @@ export const register: Register = (on, options) => {
 
 	});
 
-	// The session may not report a question as waiting on input, so the tool call itself also plays the cue; the
-	// cooldown keeps the two from sounding twice.
 	if (isCueEnabled(config, "question")) {
 
-		on("tool.call", { tool: "AskUserQuestion" }, ($, event, next) => {
+		on("tool.call", { tool: "AskUserQuestion" }, async ($, event, next) => {
 
-			void playCue($, config, "question");
+			await holdFor($, playCue($, config, "question"));
 
 			return next(event);
+
+		}).catch(($, event, next) => next(event));
+
+	}
+
+	if (isCueEnabled(config, "permission")) {
+
+		on("tool.check", async ($, event, next) => {
+
+			const verdict = await next(event);
+			const mode = await readPermissionMode($);
+			const isAsking = willAskPerson({ tool: event.tool, decision: verdict.decision, hasApprover: event.approver !== undefined, mode });
+
+			if (isAsking) await holdFor($, playCue($, config, "permission"));
+
+			return verdict;
+
+		}).catch(($, event, next) => next(event));
+
+		// In auto mode an ask goes to the classifier first: its ask is the one that opens a dialog.
+		on("tool.judge", async ($, event, next) => {
+
+			const verdict = await next(event);
+
+			if (verdict.decision === askDecision && event.approver !== undefined && event.tool !== questionTool) {
+
+				await holdFor($, playCue($, config, "permission"));
+
+			}
+
+			return verdict;
 
 		}).catch(($, event, next) => next(event));
 
@@ -88,7 +124,7 @@ export const register: Register = (on, options) => {
 
 			const step = yield* next(event);
 
-			if (event.agentId === undefined && isProgressStep(step)) void playCue($, config, "progress");
+			if (event.agentId === undefined && isProgressStep(step)) void playProgressUnlessOvertaken($, config);
 
 			return step;
 
@@ -98,9 +134,44 @@ export const register: Register = (on, options) => {
 
 };
 
+// Waits for a cue to finish playing, never longer than the hold allows.
+async function holdFor($: EngineInterface, playback: Promise<void>): Promise<void> {
+
+	await Promise.race([playback, $.clock.sleep(maximumHoldMilliseconds)]);
+
+}
+
+async function playProgressUnlessOvertaken($: EngineInterface, config: AudioCuesConfig): Promise<void> {
+
+	const countBefore = urgentCueCount;
+
+	await $.clock.sleep(progressDelayMilliseconds);
+
+	if (urgentCueCount === countBefore) await playCue($, config, "progress");
+
+}
+
+async function readPermissionMode($: EngineInterface): Promise<string | undefined> {
+
+	try {
+
+		const mode = await $.state.get({ plugin: "engine", key: "mode" });
+
+		return typeof mode.value === "string" ? mode.value : undefined;
+
+	} catch {
+
+		return undefined;
+
+	}
+
+}
+
 async function playCue($: EngineInterface, config: AudioCuesConfig, kind: CueKind): Promise<void> {
 
 	if (!isCueEnabled(config, kind)) return;
+
+	if (kind !== "progress") urgentCueCount++;
 
 	const now = await $.clock.now();
 
@@ -115,17 +186,7 @@ async function playCue($: EngineInterface, config: AudioCuesConfig, kind: CueKin
 
 	const clip = await chooseClip($, config, kind);
 
-	if (!clip) return;
-
-	try {
-
-		await $.audio.play(clip);
-
-	} catch (error) {
-
-		$.ui.log(`audio-cues: could not play the ${kind} sound: ${String(error)}`, { to: "debug" });
-
-	}
+	if (clip) await playInTurn($, clip, kind);
 
 }
 

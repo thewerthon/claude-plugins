@@ -13,21 +13,18 @@ export interface PlayedCue {
 /** The session status reached once a turn and its background work are done. */
 export const idleStatus = "idle";
 
-const waitingStatus = "waiting";
-
 /** How long a cue holds back a repeat of itself, and any progress cue. */
 export const cooldownMilliseconds = 2000;
 
-type WaitingReason = NonNullable<SessionState["waitingFor"]>;
+/** The tool that puts a question to the person; it has its own cue. */
+export const questionTool = "AskUserQuestion";
 
-// A dialog the person opened themselves (`/model`, `/config`) also reads as `dialog open`, so it plays nothing.
-const waitingCues: Partial<Record<WaitingReason, CueKind>> = {
-	"permission prompt": "permission",
-	"sandbox request": "permission",
-	"worker request": "permission",
-	"input needed": "question",
-	"goal proposal": "question",
-};
+/** The permission verdict that may put a tool call to the person. */
+export const askDecision = "ask";
+
+// Modes where an ask reaches the person at once. Auto mode asks its classifier first (its own ask is announced
+// apart), and bypassPermissions and dontAsk never ask.
+const askingModes = ["default", "acceptEdits", "plan"];
 
 const turnEndCues: Partial<Record<TurnCompleteReason, CueKind>> = {
 	answer: "turnEnd",
@@ -35,26 +32,21 @@ const turnEndCues: Partial<Record<TurnCompleteReason, CueKind>> = {
 	refusal: "error",
 };
 
-/**
- * The cue for a change of the session's status: waiting on the person plays that wait's cue, and going idle plays
- * the cue of the turn end that came before it, if any.
- */
-export function cueForState(state: SessionState, pendingTurnEndCue: CueKind | undefined): CueKind | undefined {
+/** A permission verdict about to settle, with what decides whether the person sees a dialog for it. */
+export interface PermissionVerdict {
 
-	if (state.status === waitingStatus) return cueForWaiting(state.waitingFor);
-
-	if (state.status === idleStatus) return pendingTurnEndCue;
-
-	return undefined;
+	tool: string;
+	decision: string;
+	hasApprover: boolean;
+	/** The permission mode, or undefined where it could not be read. */
+	mode: string | undefined;
 
 }
 
-/** The cue for a session that starts waiting on the person, if any. */
-export function cueForWaiting(waitingFor: SessionState["waitingFor"]): CueKind | undefined {
+/** The cue for a change of the session's status: going idle plays the cue of the turn end before it, if any. */
+export function cueForState(state: SessionState, pendingTurnEndCue: CueKind | undefined): CueKind | undefined {
 
-	if (waitingFor === undefined) return undefined;
-
-	return waitingCues[waitingFor];
+	return state.status === idleStatus ? pendingTurnEndCue : undefined;
 
 }
 
@@ -65,16 +57,33 @@ export function cueForTurnEnd(reason: TurnCompleteReason): CueKind | undefined {
 
 }
 
-/** Whether a model step wrote visible text and asked for tools, so the turn goes on past it. */
+/**
+ * Whether a model step wrote visible text and asked for tools, so the turn goes on past it; a step that asks the
+ * person a question is not, since the question has its own cue.
+ */
 export function isProgressStep(step: Pick<TurnStepResult, "answer" | "toolUses">): boolean {
 
-	return step.answer.trim() !== "" && step.toolUses.length > 0;
+	const isQuestion = step.toolUses.some((use) => use.name === questionTool);
+
+	return step.answer.trim() !== "" && step.toolUses.length > 0 && !isQuestion;
 
 }
 
 /**
- * Whether `kind` may play at `now`: within the cooldown a cue does not repeat itself (a question heard both as a tool
- * call and as the session waiting), and a progress cue never plays over another cue; different cues always play.
+ * Whether a permission verdict will open a dialog for the person: an ask, someone to answer it, and a mode that does
+ * not settle it alone. An unreadable mode counts as asking, so a dialog is never left silent.
+ */
+export function willAskPerson(verdict: PermissionVerdict): boolean {
+
+	if (verdict.decision !== askDecision || !verdict.hasApprover || verdict.tool === questionTool) return false;
+
+	return verdict.mode === undefined || askingModes.includes(verdict.mode);
+
+}
+
+/**
+ * Whether `kind` may play at `now`: within the cooldown a cue does not repeat itself, and a progress cue never plays
+ * over another cue; different cues always play.
  */
 export function shouldPlay(kind: CueKind, lastPlayed: PlayedCue | undefined, now: number): boolean {
 

@@ -12,8 +12,27 @@ import {
 
 const waveMime = "audio/wav";
 
-// A module variable on purpose: a reload starts it over, which at worst lets one file repeat.
+// Module variables on purpose: a reload starts them over, which at worst lets one file repeat or two clips overlap.
 const lastPickedByPath = new Map<string, string>();
+// The clip playing now, or settled: the desktop app drops clips that start together, so each waits for the last.
+let playbackQueue: Promise<void> = Promise.resolve();
+
+/** Plays a clip once every clip before it has finished, resolving when this one has; logs why one could not play. */
+export function playInTurn($: EngineInterface, clip: AudioClip, label: string): Promise<void> {
+
+	const turn = playbackQueue.then(() =>
+		$.audio.play(clip).catch((error: unknown) => {
+
+			$.ui.log(`audio-cues: could not play the ${label} sound: ${String(error)}`, { to: "debug" });
+
+		}),
+	);
+
+	playbackQueue = turn;
+
+	return turn;
+
+}
 
 /**
  * Reads the clip a custom path stands for: the file itself, or a random WAV of the folder, never the one it picked
