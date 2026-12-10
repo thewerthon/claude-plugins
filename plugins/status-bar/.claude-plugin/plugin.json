@@ -1,13 +1,14 @@
 {
 	"name": "status-bar",
+	"displayName": "Status Bar",
 	"version": "2.0.1",
 	"description": "Enhances Claude Code's status bar with a clickable, configurable view of the session: folder, branch, model, effort, context and usage limits.",
 	"author": {
 		"name": "Éwerton Ferreira",
 		"url": "https://github.com/thewerthon"
 	},
-	"homepage": "https://github.com/thewerthon/ClaudePlugins/tree/main/status-bar",
-	"repository": "https://github.com/thewerthon/ClaudePlugins",
+	"homepage": "https://github.com/thewerthon/claude/tree/main/plugins/status-bar",
+	"repository": "https://github.com/thewerthon/claude",
 	"types": "./types/index.d.ts",
 	"userConfig": {
 		"showFolder": {

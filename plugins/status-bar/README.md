@@ -27,7 +27,7 @@ Every element is clickable:
 Install from a Claude Code session, answering `y` to add the marketplace and picking the user scope:
 
 ```text
-/plugin install status-bar --marketplace thewerthon/ClaudePlugins
+/plugin install status-bar --marketplace thewerthon/claude
 ```
 
 ## Configuration
@@ -61,9 +61,9 @@ The plugin works within what the function-hook API exposes, which leaves a few g
 The plugin is TypeScript, loaded by Claude Code with no build step. From the repository root:
 
 ```text
-claude --plugin-dir status-bar
-claude plugin validate status-bar
-claude plugin test status-bar
+claude --plugin-dir plugins/status-bar
+claude plugin validate plugins/status-bar
+claude plugin test plugins/status-bar
 ```
 
 Loading the plugin with `--plugin-dir` writes the API's type declarations to `.claude-plugin/types/`, which `tsconfig.json` extends; until then, editors report the missing file.

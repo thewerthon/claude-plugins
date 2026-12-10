@@ -1,20 +1,21 @@
 {
 	"name": "thewerthon",
-	"description": "A personal collection of plugins for Claude Code.",
+	"description": "Éwerton Ferreira's personal plugins for Claude: mods, skills and MCP servers.",
 	"owner": {
 		"name": "Éwerton Ferreira",
 		"url": "https://github.com/thewerthon"
 	},
+	"metadata": {
+		"pluginRoot": "./plugins"
+	},
 	"plugins": [
 		{
 			"name": "audio-cues",
-			"source": "./audio-cues",
-			"description": "Plays short, modern sounds in the Claude desktop app when Claude needs your approval or an answer, and when it finishes a turn."
+			"source": "audio-cues"
 		},
 		{
 			"name": "status-bar",
-			"source": "./status-bar",
-			"description": "Enhances Claude Code's status bar with a clickable, configurable view of the session: folder, branch, model, effort, context and usage limits."
+			"source": "status-bar"
 		}
 	]
 }
